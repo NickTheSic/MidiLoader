@@ -104,6 +104,7 @@ struct SequenceEvent : MetaEvent
 {
 	SequenceEvent();
 	SequenceEvent(const uint16_t& s);
+
 	uint16_t m_SequenceNum;
 };
 
@@ -111,6 +112,7 @@ struct TextEvent : MetaEvent
 {
 	TextEvent();
 	TextEvent(const std::string& t);
+
 	std::string m_Text;
 };
 
@@ -118,6 +120,7 @@ struct CopyrightEvent : MetaEvent
 {
 	CopyrightEvent();
 	CopyrightEvent(const std::string& c);
+
 	std::string m_Copyright;
 };
 
@@ -125,6 +128,7 @@ struct TrackNameEvent : MetaEvent
 {
 	TrackNameEvent();
 	TrackNameEvent(const std::string& t);
+
 	std::string m_TrackName;
 };
 
@@ -132,6 +136,7 @@ struct InstrumentEvent : MetaEvent
 {
 	InstrumentEvent();
 	InstrumentEvent(const std::string& i);
+
 	std::string m_InstrumentName;
 };
 
@@ -139,6 +144,7 @@ struct LyricEvent : MetaEvent
 {
 	LyricEvent();
 	LyricEvent(const std::string& l);
+
 	std::string m_Lyric;
 };
 
@@ -146,6 +152,7 @@ struct MarkerEvent : MetaEvent
 {
 	MarkerEvent();
 	MarkerEvent(const std::string& m);
+
 	std::string m_Marker;
 };
 
@@ -153,6 +160,7 @@ struct CueEvent : MetaEvent
 {
 	CueEvent();
 	CueEvent(const std::string& s);
+
 	std::string m_Cue;
 };
 
@@ -165,6 +173,7 @@ struct ChannelEvent : MetaEvent
 {
 	ChannelEvent();
 	ChannelEvent(const uint8_t& c);
+
 	uint8_t m_Channel;
 };
 
@@ -172,6 +181,7 @@ struct PortEvent : MetaEvent
 {
 	PortEvent();
 	PortEvent(const uint8_t& p);
+
 	uint8_t m_Port;
 };
 
@@ -186,6 +196,7 @@ struct SMPTEEvent : MetaEvent
 {
 	SMPTEEvent();
 	SMPTEEvent(const SMPTEOffset& smpte);
+
 	SMPTEOffset m_SMPTE;
 };
 
@@ -193,7 +204,15 @@ struct TimeSignatureEvent : MetaEvent
 {
 	TimeSignatureEvent();
 	TimeSignatureEvent(const TimeSignature& ts);
+
 	TimeSignature m_TimeSignature;
+};
+
+struct KeySignatureEvent : MetaEvent
+{
+	KeySignatureEvent();
+
+
 };
 
 struct ProprietaryEvent : MetaEvent
@@ -204,11 +223,4 @@ struct ProprietaryEvent : MetaEvent
 struct SysexEvent : TrackEvent
 {
 	SysexEvent();
-};
-
-struct MidiTrack
-{
-	uint32_t m_TrackLength;
-
-	std::vector<TrackEvent> m_Events;
 };

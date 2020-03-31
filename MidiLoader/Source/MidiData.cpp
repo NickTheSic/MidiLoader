@@ -245,3 +245,7 @@ SysexEvent::SysexEvent()
 
 }
 
+KeySignatureEvent::KeySignatureEvent()
+{
+	m_MetaEvent = Type::KeySignature;
+}

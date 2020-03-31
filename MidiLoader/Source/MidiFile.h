@@ -2,14 +2,13 @@
 #include <string>
 #include <vector>
 
-
-struct MidiTrack;
+struct TrackEvent;
 
 class MidiFile
 {
 	//temp public
 public:
-	std::vector<MidiTrack> m_MidiTracks;
+	std::vector<TrackEvent> m_TrackEvents;
 
 public:
 	MidiFile();
