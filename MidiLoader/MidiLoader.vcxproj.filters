@@ -15,10 +15,16 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\MidiFile.h">
+    <ClInclude Include="Source\Midi\MidiData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Source\MidiData.h">
+    <ClInclude Include="Source\Midi\MidiFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Midi\DataTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Midi\MetaEvents.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -26,10 +32,10 @@
     <ClCompile Include="Source\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\MidiData.cpp">
+    <ClCompile Include="Source\Midi\MidiData.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Source\MidiFile.cpp">
+    <ClCompile Include="Source\Midi\MidiFile.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

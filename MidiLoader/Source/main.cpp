@@ -1,13 +1,13 @@
 #include <iostream>
 
-#include "MidiFile.h"
-#include "MidiData.h"
+#include "Midi/MidiFile.h"
+#include "Midi/MidiData.h"
 
 using namespace std;
 
 int main()
 {
-	MidiFile m("Data/Simple.mid");
+	Midi::MidiFile m("Data/Simple.mid");
 
 	cout << "\nPause...\n";
 	std::cin.get();
