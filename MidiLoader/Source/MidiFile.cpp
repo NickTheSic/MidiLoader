@@ -22,6 +22,9 @@ MidiFile::~MidiFile()
 
 
 #define FileReadBytes(n); inFile.read(reinterpret_cast<char*>(&n), sizeof(n));
+							
+#define p(v) printf("Value" #v "was: %i\n", v);
+
 bool MidiFile::ParseData(const std::string& filename)
 {
 	std::ifstream inFile;
@@ -29,7 +32,7 @@ bool MidiFile::ParseData(const std::string& filename)
 
 	if (!inFile.is_open())
 	{
-		std::cout << "File not found  or Couldn't open file" << std::endl;
+		std::cout << "File not found  or Couldn't open file\n" << std::endl;
 		return false;
 	}
 
@@ -60,7 +63,6 @@ bool MidiFile::ParseData(const std::string& filename)
 		if (nGet & 0x80)
 		{
 			nValue &= 0x7f;
-
 			do
 			{
 				inFile.read(reinterpret_cast<char*>(&nGet), sizeof(nGet));
@@ -69,19 +71,20 @@ bool MidiFile::ParseData(const std::string& filename)
 
 			} while (nGet & 0x80);
 		}
-
+		//printf("Variable Length is: %i\n", nValue);
 		return nValue;
 	};
 
 	uint32_t n32 = 0;
 	uint16_t n16 = 0;
+	uint8_t n8 = 0;
 
 	inFile.read(reinterpret_cast<char*>(&n32), sizeof(n32));
 	uint32_t nHeader = USwap32(n32);
 
 	if (nHeader != 0x4D546864)
 	{
-		std::cout << "Not a standard midi file" << std::endl;
+		std::cout << "Not a standard midi file\n" << std::endl;
 		inFile.close();
 		return false;
 	}
@@ -100,7 +103,7 @@ bool MidiFile::ParseData(const std::string& filename)
 
 	for (uint16_t t = 0; t < nTracks; t++)
 	{
-		std::cout << "==New Track==" << std::endl;
+		std::cout << "==New Track==\n" << std::endl;
 
 		//Read track header
 		inFile.read(reinterpret_cast<char*>(&n32), sizeof(n32));
@@ -108,8 +111,8 @@ bool MidiFile::ParseData(const std::string& filename)
 
 		if (nTrackHeader != 0x4D54726B)
 		{
-			std::cout << "Didn't read the Track header" << std::endl;
-			//printf("Track Header: %X", nTrackHeader);
+			std::cout << "Didn't read the Track header\n" << std::endl;
+			printf("Track Header: %X\n", nTrackHeader);
 			inFile.close();
 			return false;
 		}
@@ -117,136 +120,199 @@ bool MidiFile::ParseData(const std::string& filename)
 		inFile.read(reinterpret_cast<char*>(&n32), sizeof(n32));
 		uint32_t nTrackLength = USwap32(n32);
 
-		uint32_t nDeltaTime = VariableLength();
+		uint32_t nTrackDeltaTime = VariableLength();
 
-		for (uint32_t trackLen = 0; trackLen < nTrackLength; trackLen++)
+		for (uint32_t trackLen = 0; trackLen < nTrackLength - 1; trackLen++)
 		{
-			std::cout << " =New Event= " << std::endl;
+			std::cout << " =New Event= \n" << std::endl;
 			bool bEndOfTrack = false;
 
-			while (!bEndOfTrack || !inFile.eof())
+			//while (!bEndOfTrack) //&& !inFile.eof() )
 			{
+				//printf("Reading track\n");
+
 				uint8_t nStatus;
 				FileReadBytes(nStatus);
 
-				uint32_t nTrackVariableLength = VariableLength();
-
-				if (nStatus == 0xFF)
+				if (nStatus == 0xFF) //Then we are a Meta Event
 				{
 					uint8_t nTrackType = 0;
 					FileReadBytes(nTrackType);
 
+					printf("*%X%X*\n", nStatus, nTrackType);
+
+					uint32_t nTrackDataLength = VariableLength();
+
+					std::vector<uint8_t> trackData;
+
+					for (int dataRead = 0; dataRead < nTrackDataLength; dataRead++)
+					{
+						FileReadBytes(n8);
+						trackData.push_back(n8);
+					}
+
 					//------Meta Events
 					if (nTrackType == 0x00)
 					{
-						printf("=Sequence Event=");
-						SequenceEvent sEvent;
+						//TODO: Fix the following
+						printf("=Sequence Event=\n");
+						uint16_t s = 0;
+						//s = (s | trackData[0]) << 7;
+						//s = (s | trackData[1]);
+						SequenceEvent sEvent(s);
 						m_TrackEvents.push_back(sEvent);
 					}
 
-					if (nTrackType == 0x01)
+					else if (nTrackType == 0x01)
 					{
-						printf("=Text Event=");
-						TextEvent tEvent;
+						printf("=Text Event=\n");
+						TextEvent tEvent(trackData);
 						m_TrackEvents.push_back(tEvent);
 					}
 
-					if (nTrackType == 0x02)
+					else if (nTrackType == 0x02)
 					{
-						printf("=Copyright=");
-						CopyrightEvent cEvent;
+						printf("=Copyright=\n");
+						CopyrightEvent cEvent(trackData);
 						m_TrackEvents.push_back(cEvent);
 					}
 
-					if (nTrackType == 0x03)
+					else if (nTrackType == 0x03)
 					{
-						printf("=Track Name=");
-						TrackNameEvent tnEvent;
+						printf("=Track Name=\n");
+						TrackNameEvent tnEvent(trackData);
 						m_TrackEvents.push_back(tnEvent);
 					}
 
-					if (nTrackType == 0x04)
+					else if (nTrackType == 0x04)
 					{
-						printf("=Instrument=");
-						InstrumentEvent iEvent;
+						printf("=Instrument=\n");
+						InstrumentEvent iEvent(trackData);
 						m_TrackEvents.push_back(iEvent);
 					}
 
-					if (nTrackType == 0x05)
+					else if (nTrackType == 0x05)
 					{
-						printf("=Lyric=");
-						LyricEvent lEvent;
+						printf("=Lyric=\n");
+						LyricEvent lEvent(trackData);
 						m_TrackEvents.push_back(lEvent);
 					}
 
-					if (nTrackType == 0x06)
+					else if (nTrackType == 0x06)
 					{
-						printf("=Marker=");
-						MarkerEvent mEvent;
+						printf("=Marker=\n");
+						MarkerEvent mEvent(trackData);
 						m_TrackEvents.push_back(mEvent);
 					}
 
-					if (nTrackType == 0x07)
+					else if (nTrackType == 0x07)
 					{
-						printf("=Cue=");
-						CueEvent cEvent;
+						printf("=Cue=\n");
+						CueEvent cEvent(trackData);
 						m_TrackEvents.push_back(cEvent);
 					}
 
-					if (nTrackType == 0x20)
+					else if (nTrackType == 0x20)
 					{
-						printf("=Channel=");
-						ChannelEvent cEvent;
+						printf("=Channel=\n");
+						ChannelEvent cEvent(trackData[0]);
 						m_TrackEvents.push_back(cEvent);
 					}
 
-					if (nTrackType == 0x21)
+					else if (nTrackType == 0x21)
 					{
-						printf("=Port=");
-						PortEvent pEvent;
+						printf("=Port=\n");
+						PortEvent pEvent(trackData[0]);
 						m_TrackEvents.push_back(pEvent);
 					}
 
-					if (nTrackType == 0x2F)
+					else if (nTrackType == 0x2F)
 					{
-						printf(" =End of Track= ");
+						bEndOfTrack = true;
+						printf(" =End of Track= \n");
 						EndOfTrackEvent track;
 						m_TrackEvents.push_back(track);
-						bEndOfTrack = true;
 					}
 
-					if (nTrackType == 0x51)
+					else if (nTrackType == 0x51)
 					{
 						printf("=Tempo=");
-						TempoEvent tEvent;
+						TempoEvent tEvent(trackData[0], trackData[1], trackData[2]);
 						m_TrackEvents.push_back(tEvent);
 					}
 
-					if (nTrackType == 0x54)
+					else if (nTrackType == 0x54)
 					{
 						printf("SMPTE\n");
-						SMPTEEvent sEvent;
+						SMPTEEvent sEvent(&trackData[0]); //I know the size of this has to be 5
 						m_TrackEvents.push_back(sEvent);
 					}
 
-					if (nTrackType == 0x58)
+					else if (nTrackType == 0x58)
 					{
-						TimeSignatureEvent tsE;
+						printf("=Time Signatrue=\n");
+						TimeSignatureEvent tsE(&trackData[0]);
 						m_TrackEvents.push_back(tsE);
 					}
 
-					if (nTrackType == 0x59)
+					else if (nTrackType == 0x59)
 					{
-						KeySignatureEvent ksE;
+						printf("=Key Signature=\n");
+						KeySignatureEvent ksE(trackData[0], trackData[1]);
 						m_TrackEvents.push_back(ksE);
 					}
 
-					if (nTrackType == 0x7F)
+					else if (nTrackType == 0x7F)
 					{
-						ProprietaryEvent pEvent;
+						printf("=Proprietary Event\n");
+						ProprietaryEvent pEvent(trackData);
 						m_TrackEvents.push_back(pEvent);
 					}
+
+					//Now that we made the event we can just check the event at the back of the list
+					m_TrackEvents[m_TrackEvents.size() - 1].m_EventType = TrackEvent::TrackType::MetaEvent;
 				}
+
+				else if ((nStatus & 0xF0) == 0xB0 || (nStatus & 0xF0) == 0x80 || (nStatus & 0xF0) == 0x90 || (nStatus & 0xF0) == 0xA0
+					|| (nStatus & 0xF0) == 0xE0)
+				{
+				printf("2 byte midi\n");
+					//Midi Event TODO Fix the actual check
+					FileReadBytes(n16);
+
+					MidiEvent m(nStatus, (n16 & 0xff), (n16 & 0xff00) >> 7);
+					m_TrackEvents.push_back(m);
+				}
+
+				else if ((nStatus & 0xF0) == 0xC0 || (nStatus & 0xF0) == 0xD0)
+				{
+				printf("1 byte midi\n");
+					//Midi Event TODO Fix the actual check
+					FileReadBytes(n8);
+
+					MidiEvent m(nStatus, n8, 0);
+					m_TrackEvents.push_back(m);
+				}
+
+				else if (nStatus == 0xF0 || nStatus == 0xF7)
+				{
+					printf("=Sysex event=/n");
+					uint32_t varlen = VariableLength();
+
+					for (int i = 0; i < varlen; i++)
+					{
+						FileReadBytes(n8);
+					}
+
+					//TODO MAke a real sysex event
+					TrackEvent t;
+					m_TrackEvents.push_back(t); //Need to add this as a track event
+				}
+
+				//Do this check at the end
+				uint32_t nEventDeltaTime = VariableLength();
+				m_TrackEvents[m_TrackEvents.size() - 1].m_DeltaTime = nEventDeltaTime;
+
 			} 
 		}
 

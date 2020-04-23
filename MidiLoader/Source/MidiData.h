@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 
+//namespace Midi
 
 struct TrackEvent
 {
@@ -55,15 +56,19 @@ struct TimeSignature
 
 struct MidiEvent : TrackEvent
 {
-	MidiEvent();
+	MidiEvent(uint8_t stat, uint8_t dat1, uint8_t dat2);
 	~MidiEvent();
+
+	uint8_t m_Status, m_Data1, m_Data2;
 };
 
-
+//START META EVENTS
 struct MetaEvent : TrackEvent
 {
 	MetaEvent();
 	~MetaEvent();
+
+	//uint32_t m_Length;
 
 	//Bytes to read = FF Type Len dat
 	enum class Type : uint8_t
@@ -98,70 +103,48 @@ struct MetaEvent : TrackEvent
 
 	} m_MetaEvent;
 
+	std::vector<uint8_t> m_MetaData;
+
 };
 
 struct SequenceEvent : MetaEvent
 {
-	SequenceEvent();
 	SequenceEvent(const uint16_t& s);
-
-	uint16_t m_SequenceNum;
 };
 
 struct TextEvent : MetaEvent
 {
-	TextEvent();
-	TextEvent(const std::string& t);
-
-	std::string m_Text;
+	TextEvent(const std::vector<uint8_t>& t);
 };
 
 struct CopyrightEvent : MetaEvent
 {
-	CopyrightEvent();
-	CopyrightEvent(const std::string& c);
-
-	std::string m_Copyright;
+	CopyrightEvent(const std::vector<uint8_t>& c);
 };
 
 struct TrackNameEvent : MetaEvent
 {
-	TrackNameEvent();
-	TrackNameEvent(const std::string& t);
-
-	std::string m_TrackName;
+	TrackNameEvent(const std::vector<uint8_t>& t);
 };
 
 struct InstrumentEvent : MetaEvent
 {
-	InstrumentEvent();
-	InstrumentEvent(const std::string& i);
-
-	std::string m_InstrumentName;
+	InstrumentEvent(const std::vector<uint8_t>& i);
 };
 
 struct LyricEvent : MetaEvent
 {
-	LyricEvent();
-	LyricEvent(const std::string& l);
-
-	std::string m_Lyric;
+	LyricEvent(const std::vector<uint8_t>& l);
 };
 
 struct MarkerEvent : MetaEvent
 {
-	MarkerEvent();
-	MarkerEvent(const std::string& m);
-
-	std::string m_Marker;
+	MarkerEvent(const std::vector<uint8_t>& m);
 };
 
 struct CueEvent : MetaEvent
 {
-	CueEvent();
-	CueEvent(const std::string& s);
-
-	std::string m_Cue;
+	CueEvent(const std::vector<uint8_t>& s);
 };
 
 struct EndOfTrackEvent : MetaEvent
@@ -171,54 +154,47 @@ struct EndOfTrackEvent : MetaEvent
 
 struct ChannelEvent : MetaEvent
 {
-	ChannelEvent();
 	ChannelEvent(const uint8_t& c);
-
-	uint8_t m_Channel;
 };
 
 struct PortEvent : MetaEvent
 {
-	PortEvent();
 	PortEvent(const uint8_t& p);
-
-	uint8_t m_Port;
 };
 
 struct TempoEvent : MetaEvent
 {
-	TempoEvent();
 	TempoEvent(const Tempo& t);
-	Tempo m_Tempo;
+	TempoEvent(uint8_t t1, uint8_t t2, uint8_t t3);
 };
 
 struct SMPTEEvent : MetaEvent
 {
-	SMPTEEvent();
 	SMPTEEvent(const SMPTEOffset& smpte);
-
-	SMPTEOffset m_SMPTE;
+	SMPTEEvent(uint8_t hrs, uint8_t min, uint8_t sec, uint8_t frm, uint8_t sub);
+	SMPTEEvent(uint8_t* dat);
 };
 
 struct TimeSignatureEvent : MetaEvent
 {
-	TimeSignatureEvent();
 	TimeSignatureEvent(const TimeSignature& ts);
-
-	TimeSignature m_TimeSignature;
+	TimeSignatureEvent(uint8_t num, uint8_t den, uint8_t clk, uint8_t qtn);
+	TimeSignatureEvent(uint8_t* dat);
 };
 
 struct KeySignatureEvent : MetaEvent
 {
-	KeySignatureEvent();
-
-
+	//sf = Key - -7 to -1 is flat 0 is C 1 to 7 is sharp
+	//mi = scale - (0)major or (1)minor
+	KeySignatureEvent(uint8_t sf, uint8_t mi);
 };
 
 struct ProprietaryEvent : MetaEvent
 {
-	ProprietaryEvent();
+	ProprietaryEvent(const std::vector<uint8_t>& data);
 };
+//END META EVENTS
+
 
 struct SysexEvent : TrackEvent
 {

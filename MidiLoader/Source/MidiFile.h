@@ -4,6 +4,8 @@
 
 struct TrackEvent;
 
+//namespace Midi
+
 class MidiFile
 {
 	//temp public
