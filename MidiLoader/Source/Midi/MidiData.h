@@ -4,7 +4,6 @@
 
 namespace Midi
 {
-
 	struct TrackEvent
 	{
 		uint32_t m_DeltaTime;

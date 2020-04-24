@@ -7,7 +7,7 @@ using namespace std;
 
 int main()
 {
-	Midi::MidiFile m("Data/Simple.mid");
+	Midi::MidiFile m("Data/pokemon_corrupted.mid");
 
 	cout << "\nPause...\n";
 	std::cin.get();
