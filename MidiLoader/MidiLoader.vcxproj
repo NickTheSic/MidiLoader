@@ -145,6 +145,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />
+    <ClCompile Include="Source\Midi\DataTypes.cpp" />
     <ClCompile Include="Source\Midi\MidiData.cpp" />
     <ClCompile Include="Source\Midi\MidiFile.cpp" />
   </ItemGroup>

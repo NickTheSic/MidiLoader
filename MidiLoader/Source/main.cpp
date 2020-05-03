@@ -1,13 +1,14 @@
 #include <iostream>
 
 #include "Midi/MidiFile.h"
-#include "Midi/MidiData.h"
 
 using namespace std;
 
 int main()
 {
-	Midi::MidiFile m("Data/pokemon_corrupted.mid");
+	Midi::MidiFile m("Data/Simple.mid");
+
+	m.SaveCopyMidi("Data/SimpleCopyTest.mid");
 
 	cout << "\nPause...\n";
 	std::cin.get();

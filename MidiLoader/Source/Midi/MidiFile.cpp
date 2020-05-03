@@ -5,6 +5,7 @@
 
 #include "MidiData.h"
 #include "MetaEvents.h"
+#include "DataTypes.h"
 
 namespace Midi
 {
@@ -15,7 +16,7 @@ namespace Midi
 
 	MidiFile::MidiFile(const std::string& filename)
 	{
-		ParseData(filename);
+		LoadMidi(filename);
 	}
 
 	MidiFile::~MidiFile()
@@ -24,14 +25,13 @@ namespace Midi
 	}
 
 #define FileReadBytes(n); inFile.read(reinterpret_cast<char*>(&n), sizeof(n));
-	bool MidiFile::ParseData(const std::string& filename)
+	bool MidiFile::LoadMidi(const std::string& filename)
 	{
 		std::ifstream inFile;
 		inFile.open(filename, std::ios::in | std::ios::binary);
 
 		if (!inFile.is_open())
 		{
-			//std::cout << "File not found  or Couldn't open file\n" << std::endl;
 			return false;
 		}
 
@@ -82,7 +82,6 @@ namespace Midi
 
 		if (nHeader != 0x4D546864)
 		{
-			//std::cout << "Not a standard midi file\n" << std::endl;
 			inFile.close();
 			return false;
 		}
@@ -91,13 +90,13 @@ namespace Midi
 		uint32_t nHeaderLength = USwap32(n32);
 
 		inFile.read(reinterpret_cast<char*>(&n16), sizeof(n16));
-		uint16_t nFormat = USwap16(n16);
+		nFormat = USwap16(n16);
 
 		inFile.read(reinterpret_cast<char*>(&n16), sizeof(n16));
-		uint16_t nTracks = USwap16(n16);
+		nTracks = USwap16(n16);
 
 		inFile.read(reinterpret_cast<char*>(&n16), sizeof(n16));
-		int16_t nDivision = USwap16(n16);
+		nDivision = USwap16(n16);
 
 		for (uint16_t t = 0; t < nTracks; t++)
 		{
@@ -107,7 +106,6 @@ namespace Midi
 
 			if (nTrackHeader != 0x4D54726B)
 			{
-				//std::cout << "Didn't read the Track header" << std::endl;
 				inFile.close();
 				return false;
 			}
@@ -241,7 +239,7 @@ namespace Midi
 					}
 
 					//Now that we made the event we can just check the event at the back of the list
-					m_TrackEvents[m_TrackEvents.size() - 1].m_EventType = TrackEvent::TrackType::MetaEvent;
+					//m_TrackEvents[m_TrackEvents.size() - 1].m_EventType = TrackEvent::TrackType::MetaEvent;
 				}
 
 				else if ((nStatus & 0xF0) == 0xB0 || (nStatus & 0xF0) == 0x80 || (nStatus & 0xF0) == 0x90 || (nStatus & 0xF0) == 0xA0
@@ -262,22 +260,91 @@ namespace Midi
 				else if (nStatus == 0xF0 || nStatus == 0xF7)
 				{
 					uint32_t varlen = VariableLength();
+					std::vector<uint8_t> trackData;
 
 					for (uint32_t i = 0; i < varlen; i++)
 					{
 						FileReadBytes(n8);
+						trackData.push_back(n8);
 					}
-					//TODO MAke a real sysex event
-					TrackEvent t;
+					//TODO Close enough to a real sysex event
+					SysexEvent t(trackData);
 					m_TrackEvents.push_back(t);
 				}
 				m_TrackEvents[m_TrackEvents.size() - 1].m_DeltaTime = nTrackDeltaTime;
 			}
 		}
-		std::cout << "File Loaded Succesfully" << std::endl;
 		inFile.close();
 		return true;
 	}
 #undef FileReadBytes
+
+	bool MidiFile::SaveCopyMidi(const std::string& filename)
+	{
+		std::ofstream outFile(filename, std::ios::out | std::ios::binary | std::ios::trunc);
+
+		auto USwap32 = [](uint32_t n)
+		{
+			return (((n >> 24) & 0xFF) |
+				((n >> 8) & 0xFF00) |
+				((n << 8) & 0xFF0000) |
+				((n << 24) & 0xFF000000));
+		};
+
+		auto USwap16 = [](uint16_t n)
+		{
+			return(((n >> 8) & 0xFF) |
+				((n << 8) & 0xFF00));
+		};
+
+		if (outFile.is_open())
+		{
+			uint32_t n32 = 0x6468544D;
+			uint16_t n16 = 0;
+
+			outFile.write( (char*)&n32, sizeof(n32));
+
+			n32 = 6;
+			n32 = USwap32(n32);
+			outFile.write((char*)&n32, sizeof(n32));
+			//outFile << n32;
+
+#define OutFileWrite(val) outFile.write((char*)&val, sizeof(val));
+
+			n16 = USwap16(nFormat);
+			OutFileWrite(n16);
+			//outFile << n16;
+
+			n16 = USwap16(nTracks);
+			OutFileWrite(n16);
+			//outFile << n16;
+
+			n16 = USwap16(nDivision);
+			OutFileWrite(n16);
+			//outFile << n16;
+
+			for (uint16_t t = 0; t < nTracks; t++)
+			{
+				n32 = 0x6B72544D;
+				OutFileWrite(n32);
+
+				//SAVE the midi file here
+				std::vector<uint8_t> midiData;
+				m_TrackEvents[t].GetSaveData(midiData);
+				n16 = USwap16(midiData.size());
+				OutFileWrite(n16);
+
+				for (uint8_t val : midiData)
+					OutFileWrite(val);
+
+			}
+
+			outFile.close();
+			return true;
+		}
+		
+		outFile.close();
+		return false;
+	}
 
 };

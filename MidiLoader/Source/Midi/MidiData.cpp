@@ -1,5 +1,4 @@
 #include "MidiData.h"
-#include "DataTypes.h"
 #include "MetaEvents.h"
 
 namespace Midi
@@ -17,69 +16,30 @@ namespace Midi
 	{
 	}
 
+	void MidiEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//Start Data
+		outDat.push_back(m_Status);
+		outDat.push_back(m_Data1);
+		outDat.push_back(m_Data2);
+	}
+
+	void MidiEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
 
 	//----------Meta Events
 	MetaEvent::MetaEvent()
 	{
 		m_EventType = TrackEvent::TrackType::MetaEvent;
-		m_MetaEvent = Type::NotSet;
 	}
 
 	MetaEvent::~MetaEvent()
 	{
 	}
 
-	//--------Tempo 
-	uint32_t Tempo::Value()
-	{
-		uint32_t t = 0;
-		t |= t1 << 16;
-		t |= t2 << 8;
-		t |= t3;
-		return t;
-	}
-
-	Tempo Tempo::operator=(const uint32_t& val)
-	{
-		t1 = (val >> 16) & 0xff;
-		t2 = (val >> 8) & 0xff;
-		t3 = val & 0xff;
-		return *this;
-	}
-
-	Tempo Tempo::operator=(const Tempo& t)
-	{
-		t1 = t.t1;
-		t2 = t.t2;
-		t3 = t.t3;
-
-		return *this;
-	}
-
-	//------- Operator=
-	SMPTEOffset SMPTEOffset::operator=(const SMPTEOffset& sm)
-	{
-		hours = sm.hours;
-		minutes = sm.minutes;
-		seconds = sm.seconds;
-		frames = sm.frames;
-		subframes = sm.subframes;
-
-		return *this;
-	}
-
-	TimeSignature TimeSignature::operator=(const TimeSignature& t)
-	{
-		numerator = t.numerator;
-		denominator = t.denominator;
-		click = t.click;
-		quaternote = t.quaternote;
-		return *this;
-	}
-
-
 	//------Meta Event Types
-
 	SequenceEvent::SequenceEvent(const uint16_t& s)
 	{
 		m_MetaEvent = MetaEvent::Type::SequenceNumber;
@@ -88,6 +48,18 @@ namespace Midi
 		//TODO Check that this works
 		m_MetaData.push_back((s & 0xff00) >> 7);
 		m_MetaData.push_back(s & 0x00ff);
+	}
+
+	void SequenceEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void SequenceEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
 	}
 
 	TextEvent::TextEvent(const std::vector<uint8_t>& t)
@@ -101,6 +73,18 @@ namespace Midi
 		}
 	}
 
+	void TextEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void TextEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	CopyrightEvent::CopyrightEvent(const std::vector<uint8_t>& c)
 	{
 		m_MetaEvent = MetaEvent::Type::Copyright;
@@ -110,6 +94,18 @@ namespace Midi
 		{
 			m_MetaData.push_back(c[i]);
 		}
+	}
+
+	void CopyrightEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void CopyrightEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
 	}
 
 	TrackNameEvent::TrackNameEvent(const std::vector<uint8_t>& t)
@@ -123,6 +119,18 @@ namespace Midi
 		}
 	}
 
+	void TrackNameEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void TrackNameEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	InstrumentEvent::InstrumentEvent(const std::vector<uint8_t>& i)
 	{
 		m_MetaEvent = MetaEvent::Type::Instrument;
@@ -133,6 +141,19 @@ namespace Midi
 			m_MetaData.push_back(i[j]);
 		}
 	}
+
+	void InstrumentEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void InstrumentEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	LyricEvent::LyricEvent(const std::vector<uint8_t>& l)
 	{
 		m_MetaEvent = MetaEvent::Type::Lyric;
@@ -142,6 +163,18 @@ namespace Midi
 		{
 			m_MetaData.push_back(l[i]);
 		}
+	}
+
+	void LyricEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void LyricEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
 	}
 
 	MarkerEvent::MarkerEvent(const std::vector<uint8_t>& m)
@@ -155,6 +188,18 @@ namespace Midi
 		}
 	}
 
+	void MarkerEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void MarkerEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	CueEvent::CueEvent(const std::vector<uint8_t>& s)
 	{
 		m_MetaEvent = MetaEvent::Type::Cue;
@@ -166,9 +211,33 @@ namespace Midi
 		}
 	}
 
+	void CueEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void CueEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	EndOfTrackEvent::EndOfTrackEvent()
 	{
 		m_MetaEvent = MetaEvent::Type::EndOfTrack;
+	}
+
+	void EndOfTrackEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void EndOfTrackEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
 	}
 
 	ChannelEvent::ChannelEvent(const uint8_t& c)
@@ -177,10 +246,34 @@ namespace Midi
 		m_MetaData.push_back(c);
 	}
 
+	void ChannelEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void ChannelEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	PortEvent::PortEvent(const uint8_t& p)
 	{
 		m_MetaEvent = MetaEvent::Type::Port;
 		m_MetaData.push_back(p);
+	}
+
+	void PortEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void PortEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
 	}
 
 	TempoEvent::TempoEvent(const Tempo& t)
@@ -201,6 +294,18 @@ namespace Midi
 		m_MetaData.push_back(t1);
 		m_MetaData.push_back(t2);
 		m_MetaData.push_back(t3);
+	}
+
+	void TempoEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void TempoEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
 	}
 
 	SMPTEEvent::SMPTEEvent(const SMPTEOffset& smpte)
@@ -239,6 +344,18 @@ namespace Midi
 		}
 	}
 
+	void SMPTEEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void SMPTEEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	TimeSignatureEvent::TimeSignatureEvent(const TimeSignature& ts)
 	{
 		m_MetaEvent = MetaEvent::Type::TimeSignature;
@@ -271,6 +388,18 @@ namespace Midi
 		}
 	}
 
+	void TimeSignatureEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void TimeSignatureEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	ProprietaryEvent::ProprietaryEvent(const std::vector<uint8_t>& data)
 	{
 		m_MetaEvent = MetaEvent::Type::Proprietary;
@@ -283,6 +412,18 @@ namespace Midi
 		}
 	}
 
+	void ProprietaryEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void ProprietaryEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	KeySignatureEvent::KeySignatureEvent(uint8_t sf, uint8_t mi)
 	{
 		m_MetaEvent = Type::KeySignature;
@@ -291,10 +432,39 @@ namespace Midi
 		m_MetaData.push_back(sf);
 		m_MetaData.push_back(mi);
 	}
+
+	void KeySignatureEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_MetaData;
+		for (uint8_t val : m_MetaData)
+			outDat.push_back(val);
+	}
+
+	void KeySignatureEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 	//END META EVENTS
 
-	SysexEvent::SysexEvent()
+	SysexEvent::SysexEvent(std::vector<uint8_t>& data)
 	{
-
+		for (uint8_t val : data)
+		{
+			m_Data.push_back(val);
+		}
 	}
+
+	void SysexEvent::GetData(std::vector<uint8_t>& outDat)
+	{
+		//outDat = m_Data;
+		for (uint8_t val : m_Data)
+			outDat.push_back(val);
+	}
+
+	void SysexEvent::GetSaveData(std::vector<uint8_t>& outDat)
+	{
+		GetData(outDat);
+	}
+
 };

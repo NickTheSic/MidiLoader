@@ -14,14 +14,22 @@ namespace Midi
 			MetaEvent,
 			SysexEvent,
 
-			NotSet,
 		} m_EventType;
+
+		//virtual std::vector<uint8_t> GetData() {};
+
+		virtual void GetData(std::vector<uint8_t>& outDat) {};// = 0;
+		virtual void GetSaveData(std::vector<uint8_t>& outDat) {};// = 0;
+
 	};
 
 	struct MidiEvent : TrackEvent
 	{
 		MidiEvent(uint8_t stat, uint8_t dat1, uint8_t dat2);
 		~MidiEvent();
+
+		void GetData(std::vector<uint8_t>& outDat) override;
+		void GetSaveData(std::vector<uint8_t>& outDat) override;
 
 		uint8_t m_Status, m_Data1, m_Data2;
 	};
@@ -61,9 +69,9 @@ namespace Midi
 
 			Proprietary = 0x7f,
 
-			NotSet = 0x80,
-
 		} m_MetaEvent;
+
+		//virtual void GetSaveData(std::vector<uint8_t>& outDat);
 
 		std::vector<uint8_t> m_MetaData;
 
@@ -71,6 +79,11 @@ namespace Midi
 
 	struct SysexEvent : TrackEvent
 	{
-		SysexEvent();
+		SysexEvent(std::vector<uint8_t>& data);
+
+		void GetData(std::vector<uint8_t>& outDat);
+		void GetSaveData(std::vector<uint8_t>& outDat);
+
+		std::vector<uint8_t> m_Data;
 	};
 };
